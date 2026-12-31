@@ -1,0 +1,25 @@
+{
+    "version": "0.0.26-plasma.1",
+    "description": "Fork of the Blood programming language",
+    "homepage": "https://github.com/bloodhq/plasma",
+    "license": "MIT",
+    "notes": "Building programs needs Clang 16 or newer, lld-link, the MSVC C++ build tools and the Windows SDK.",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/bloodhq/plasma/releases/download/v0.0.26-plasma.1/plasma-0.0.26-plasma.1-windows-x86_64.zip",
+            "hash": "9092eda971f25258eb756dcfd3ab6ec51973991ceda53c767970c725b61a4ab7"
+        }
+    },
+    "pre_install": [
+        "$root = (Get-Item -LiteralPath $dir).FullName",
+        "$times = [IO.File]::ReadAllBytes(\"$root\\.blood-proof-mtimes\")",
+        "$proofs = [string[]]@(Get-ChildItem \"$root\\share\\blood\\std-store\\k2-std\\*\\proofs\" -Recurse -File -Force | ForEach-Object { $_.FullName.Substring($root.Length + 1).Replace('\\', '/') })",
+        "[Array]::Sort($proofs, [StringComparer]::Ordinal)",
+        "if ($times.Length -ne 8 * $proofs.Count) { throw 'The archive has the wrong number of proof file times.' }",
+        "for ($i = 0; $i -lt $proofs.Count; $i++) { [IO.File]::SetLastWriteTimeUtc(\"$root\\$($proofs[$i])\", [DateTime]::new([BitConverter]::ToInt64($times, 8 * $i), [DateTimeKind]::Utc)) }"
+    ],
+    "bin": [
+        "bin\\plasma.exe",
+        "bin\\plasma-dev.exe"
+    ]
+}
